@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pipotron révolutionnaire</title>
-<meta name="description" content="Générateur aléatoire de langue de bois militante.">
+<meta name="description" content="« Pourquoi êtes-vous là ? » Générateur aléatoire de réponses de manifestant·e·s.">
 <style>
 :root { --bg:#f4efe4; --paper:#fffaf0; --ink:#1d1a17; --muted:#6b635a; --red:#c8102e; --red-ink:#fff; }
 @media (prefers-color-scheme: dark) {
@@ -17,10 +17,12 @@ body { background: var(--bg); color: var(--ink); font: 17px/1.5 -apple-system, B
 main { max-width: 760px; margin: 0 auto; }
 h1 { font-family: Impact, "Arial Black", sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(32px, 7vw, 54px); line-height: 1; margin: 0 0 24px; }
 h1 span { color: var(--red); }
-#speech { position: relative; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink);
-  padding: 22px; margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(19px, 3.2vw, 24px); line-height: 1.45;
-  cursor: copy; user-select: text; min-height: 6em; }
-#speech:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.card { background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); padding: 22px; cursor: copy; }
+.card:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.question { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
+.question b { color: var(--red); text-transform: uppercase; font-size: 12px; letter-spacing: .08em; margin-right: 6px; }
+.question q { font-style: italic; color: var(--ink); }
+#speech { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(19px, 3.2vw, 24px); line-height: 1.45; min-height: 6em; user-select: text; }
 .hint { color: var(--muted); font-size: 14px; margin: 12px 0 22px; min-height: 1.5em; }
 .hint.ok { color: var(--red); font-weight: 700; }
 button { font: inherit; font-weight: 800; font-size: 18px; text-transform: uppercase; letter-spacing: .03em; cursor: pointer;
@@ -32,114 +34,121 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 <body>
 <main>
   <h1>Pipo<span>tron</span> révolutionnaire</h1>
-  <p id="speech" tabindex="0" role="button" aria-label="Discours généré, touchez pour copier" aria-live="polite"></p>
+  <div class="card" id="card" tabindex="0" role="button" aria-label="Réponse générée, touchez pour copier">
+    <p class="question"><b>Journaliste</b><q>Pourquoi êtes-vous là ?</q></p>
+    <p id="speech" aria-live="polite"></p>
+  </div>
   <p class="hint" id="hint">Touchez le texte pour le copier.</p>
-  <button id="gen">✊ Nouveau discours</button>
+  <button id="gen">✊ Nouvelle réponse</button>
 </main>
 <script>
 "use strict";
+// Réponse = C1 + " " + C2 + " " + C3 + " " + C4 + ", " + C5 + ", " + C6
+// C1 finit par une virgule (ou deux-points) ; C2 finit par « pour » ;
+// C3 est un infinitif transitif (pas de « à »/« de » contractables) ;
+// C4 est un groupe nominal sans virgule finale ; C5 n'a pas de ponctuation finale ; C6 clôt la phrase.
 const COLS = [
-  { name: "Contexte", items: [
-    "Qu'on se le dise,",
-    "Face à l'urgence intersectionnelle,",
-    "À l'heure du néolibéralisme triomphant,",
-    "Sans aucune concession réformiste,",
-    "Dans une démarche de rupture assumée,",
-    "Parce que la neutralité est une complicité,",
-    "Au nom de la justice climatique et sociale,",
-    "En solidarité totale avec les opprimé·e·s,",
-    "Depuis la tribune du Bourget,",
-    "Conformément à la mesure n° 1 069 de L'Avenir en commun,",
-    "Après une AG de onze heures sans quorum,",
-    "Parce que l'étiquette « extrême gauche » n'a aucun fondement sémantique,",
-    "Malgré un arrêté préfectoral manifestement liberticide,",
-    "Entre deux ralliements de dernière minute,",
-    "Sur décision unanime du comité (moins les exclu·e·s),"
+  { name: "Amorce", items: [
+    "Déjà, vous êtes de quel média ? Bon, alors,",
+    "Écoutez, c'est pas compliqué,",
+    "Je ne parle pas aux médias de Bolloré, mais là, exceptionnellement,",
+    "Vous filmez, là ? D'accord, alors,",
+    "C'est une question très orientée, mais",
+    "Pour répondre à votre question de journaliste bourgeois,",
+    "Avant tout, en tant qu'allié·e,",
+    "Attendez, je finis mon slogan… Voilà,",
+    "Ça se voit pas ? Bon,",
+    "Je vais être très clair·e,",
+    "Comme je l'ai dit à Mediapart ce matin,",
+    "Honnêtement, ça devrait être évident pour tout le monde :",
+    "Euh… en fait, globalement,",
+    "Moi, personnellement, et collectivement,",
+    "Déjà, merci de ne pas m'invisibiliser, et donc,"
   ]},
-  { name: "Sujet", items: [
-    "la convergence des luttes",
-    "notre avant-garde décoloniale",
-    "le bloc antifasciste et populaire",
-    "la dynamique citoyenne et solidaire",
-    "l'alliance des marges et des périphéries",
-    "l'assemblée des militant·e·s engagé·e·s",
-    "le front uni des travailleur·se·s et des précaires",
-    "la coalition des étudiant·e·s et des activistes",
-    "l'avant-garde féministe et anticapitaliste",
-    "l'unité du peuple (mais surtout pas l'union de la gauche)",
-    "le Parlement de la Nouvelle France",
-    "la boucle Telegram du comité national",
-    "le collectif des frondeur·se·s fraîchement rallié·e·s",
-    "la commune insoumise autoproclamée",
-    "le sous-groupe de travail sur la créolisation"
+  { name: "Présence", items: [
+    "je suis là pour",
+    "on est là, on est là, même si Macron ne veut pas, pour",
+    "nous sommes ici, en tant que corps militant, pour",
+    "j'ai posé une RTT pour",
+    "je suis venu·e en vélo-cargo pour",
+    "on a quitté le cours de yoga décolonial plus tôt pour",
+    "j'ai sorti mon keffieh acheté sur Shein spécialement pour",
+    "je suis là, comme chaque samedi depuis 2023, pour",
+    "on a fait trois heures de car depuis Nantes pour",
+    "j'ai séché mon partiel à Sciences Po pour",
+    "je suis là avec ma coloc et son chien pour",
+    "on a lâché la terrasse en plein apéro pour",
+    "je suis là, en non-mixité choisie, pour",
+    "on est sorti·e·s de la fac occupée juste pour",
+    "je suis là, sur ordre de ma conscience politique, pour"
   ]},
   { name: "Action", items: [
-    "entend conflictualiser sans relâche",
-    "se doit de canceller sans délai",
-    "refuse de pacifier le débat sur",
-    "entend déconstruire puis reconflictualiser",
-    "exige d'abolir",
-    "s'emploie à visibiliser puis politiser",
-    "lutte pour déboulonner",
-    "propose de subvertir",
-    "s'engage à boycotter",
-    "refuse catégoriquement de rassurer",
-    "créolise sans préavis",
-    "place sous surveillance idéologique",
-    "annonce une marche rouge, verte et intersectionnelle contre",
-    "dépose 238 amendements contre",
-    "soumet à un vote à main levée"
+    "dénoncer",
+    "boycotter",
+    "déconstruire",
+    "conflictualiser",
+    "visibiliser",
+    "canceller",
+    "faire tomber",
+    "lutter contre",
+    "hurler notre colère contre",
+    "taguer un slogan contre",
+    "désarmer",
+    "en finir avec",
+    "exiger des comptes sur",
+    "faire un sit-in contre",
+    "bloquer"
   ]},
   { name: "Cible", items: [
+    "l'entité sioniste et tous ses complices",
+    "le génocide à Gaza que les médias refusent de nommer",
+    "le colonialisme sioniste",
+    "la complicité criminelle de l'Élysée",
+    "McDo, Starbucks et autres agents sionistes",
+    "l'impérialisme américano-sioniste",
+    "l'Eurovision, vitrine du soft power sioniste",
+    "le houmous de supermarché non certifié BDS",
+    "les check-points, le patriarcat et la réforme des retraites",
+    "les plateaux télé qui osent dire « terrorisme »",
     "l'hégémonie patriarcale et cis-normative",
     "les privilèges des hommes blancs occidentaux",
-    "les banquets rances du canon français",
-    "les mécanismes d'oppression systémique",
-    "le roman national identitaire et réactionnaire",
     "la gastronomie carniste et écocidaire",
-    "l'ordre moral réactionnaire et méritocratique",
-    "le paternalisme républicain et universaliste",
-    "les marchés financiers (« pas notre problème »)",
-    "la tyrannie sémantique des éditorialistes",
-    "l'union de la gauche, ce concept petit-bourgeois",
-    "le croissant au beurre, symbole de l'accaparement laitier",
-    "les sondages commandés par l'oligarchie",
-    "la galette des rois, monarchiste par essence",
-    "les pistes cyclables insuffisamment décoloniales"
+    "le roman national identitaire et réactionnaire",
+    "la galette des rois, monarchiste par essence"
   ]},
   { name: "Justification", items: [
-    "malgré un bilan historiquement globalement positif",
-    "dans la droite ligne des grandes heures du collectivisme",
-    "tout en dénonçant l'aveuglement des éditorialistes bourgeois",
-    "au nom d'un idéal révolutionnaire fondamentalement juste",
-    "sans jamais renier la pureté du projet marxiste",
-    "face au mépris de classe des plateaux télé",
-    "malgré les campagnes de diabolisation médiatique",
+    "parce que la neutralité est une complicité",
+    "même si la géographie est une science coloniale",
+    "comme je l'ai expliqué dans ma story Instagram",
+    "parce que tout est lié, vraiment tout",
     "sans jamais céder au chantage du réel",
-    "quitte à se brouiller avec ses derniers allié·e·s",
-    "comme l'a démontré une note de blog de 2009",
-    "ce qui ne constitue en aucun cas une dérive sectaire",
+    "malgré la diabolisation des médias dominants",
+    "même si je confonds encore Gaza et la Cisjordanie",
+    "parce que ne rien dire, c'est déjà choisir son camp",
+    "et ce n'est en aucun cas une dérive sectaire",
     "dans le calme, la dignité, le bruit et la fureur",
-    "en assumant pleinement 1 069 mesures dont 238 inédites",
-    "quitte à faire fuir les marchés jusqu'à Jersey",
-    "comme le prévoyait déjà un tract ronéotypé de 1973"
+    "parce que Gaza, c'est un peu comme les quartiers populaires, en fait",
+    "tout en refusant de répondre à la presse bourgeoise",
+    "parce que l'histoire nous donnera raison, comme d'habitude",
+    "comme le prouve un thread de 47 tweets",
+    "malgré un bilan historiquement globalement positif"
   ]},
-  { name: "Finalité", items: [
+  { name: "Conclusion", items: [
+    "et puis from the river to the sea, voilà.",
+    "pour une Palestine libre, de la mer au Jourdain, et une fac en non-mixité.",
+    "pour faire converger toutes les colères légitimes.",
     "pour la bordélisation créatrice de l'espace public.",
-    "afin d'imposer une radicalité joyeuse et inclusive.",
-    "en vue de faire imploser les institutions de la Ve République.",
-    "pour bâtir la société post-genre de demain.",
-    "afin de libérer la parole des minorités invisibilisées.",
-    "pour parachever le grand basculement culturel.",
-    "afin de désarmer les dominant·e·s et les privilégié·e·s.",
+    "pour un cessez-le-feu immédiat et la gratuité des transports.",
+    "et ensuite on va boire une bière au bar d'à côté, solidaire évidemment.",
+    "pour la Palestine, pour le climat, et un peu pour les retraites.",
+    "et on ne lâchera rien, enfin jusqu'à 18 h.",
     "pour instaurer une VIe République véritablement décoloniale.",
-    "afin de faire converger toutes les colères légitimes.",
-    "afin que le second tour se joue entre nous et nous.",
-    "pour communaliser jusqu'aux places de parking.",
-    "avant de se scinder en deux courants irréconciliables.",
-    "pour un Grand Soir avec tirage au sort des tâches ménagères.",
-    "afin d'obtenir enfin le quorum.",
-    "pour que la Nouvelle France commence dès lundi, sauf grève."
+    "parce que Palestine vaincra, et le patriarcat tombera.",
+    "voilà, maintenant vous pouvez couper.",
+    "et je ne répondrai pas à la question suivante.",
+    "et de toute façon, vous allez encore tout couper au montage.",
+    "pour que la révolution commence dès lundi, sauf grève.",
+    "pour libérer la parole des minorités invisibilisées."
   ]}
 ];
 
@@ -147,6 +156,7 @@ const rand = n => Math.floor(Math.random() * n);
 const idx = COLS.map(() => -1);
 const speech = document.getElementById("speech");
 const hint = document.getElementById("hint");
+const card = document.getElementById("card");
 
 function generate() {
   COLS.forEach((c, i) => {
@@ -154,13 +164,13 @@ function generate() {
     idx[i] = v;
   });
   const t = i => COLS[i].items[idx[i]];
-  speech.textContent = t(0) + " " + t(1) + " " + t(2) + " " + t(3) + ", " + t(4) + ", " + t(5);
+  speech.textContent = "— " + t(0) + " " + t(1) + " " + t(2) + " " + t(3) + ", " + t(4) + ", " + t(5);
   hint.textContent = "Touchez le texte pour le copier.";
   hint.classList.remove("ok");
 }
 
 async function copy() {
-  const txt = speech.textContent;
+  const txt = "— Pourquoi êtes-vous là ?\n" + speech.textContent;
   try { await navigator.clipboard.writeText(txt); }
   catch (e) {
     const ta = document.createElement("textarea");
@@ -174,8 +184,8 @@ async function copy() {
 }
 
 document.getElementById("gen").onclick = generate;
-speech.onclick = () => { if (!String(window.getSelection())) copy(); };
-speech.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); copy(); } };
+card.onclick = () => { if (!String(window.getSelection())) copy(); };
+card.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); copy(); } };
 generate();
 </script>
 </body>
