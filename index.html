@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pipotron révolutionnaire</title>
-<meta name="description" content="« Pourquoi êtes-vous là ? » Générateur aléatoire de réponses de manifestant·e·s.">
+<meta name="description" content="« Une phrase, pas plus : pourquoi êtes-vous là ? » Générateur aléatoire de réponses de manifestant·e·s.">
 <style>
 :root { --bg:#f4efe4; --paper:#fffaf0; --ink:#1d1a17; --muted:#6b635a; --red:#c8102e; --red-ink:#fff; }
 @media (prefers-color-scheme: dark) {
@@ -35,7 +35,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 <main>
   <h1>Pipo<span>tron</span> révolutionnaire</h1>
   <div class="card" id="card" tabindex="0" role="button" aria-label="Réponse générée, touchez pour copier">
-    <p class="question"><b>Journaliste</b><q>Pourquoi êtes-vous là ?</q></p>
+    <p class="question"><b>Journaliste</b><q id="question"></q></p>
     <p id="speech" aria-live="polite"></p>
   </div>
   <p class="hint" id="hint">Touchez le texte pour le copier.</p>
@@ -114,7 +114,8 @@ const COLS = [
     "les privilèges des hommes blancs occidentaux",
     "la gastronomie carniste et écocidaire",
     "le roman national identitaire et réactionnaire",
-    "la galette des rois, monarchiste par essence"
+    "la galette des rois, monarchiste par essence",
+    "le lobby sioniste, qui a aussi fait annuler mon train ce matin"
   ]},
   { name: "Justification", items: [
     "parce que la neutralité est une complicité",
@@ -152,8 +153,26 @@ const COLS = [
   ]}
 ];
 
+// Question du journaliste : tirée au hasard à chaque réponse pour ne pas lasser.
+const QUESTIONS = [
+  "Une phrase, pas plus : pourquoi êtes-vous là ?",
+  "Sans lire votre pancarte : pourquoi êtes-vous là ?",
+  "On a dix secondes avant la pub, pourquoi êtes-vous là ?",
+  "Vous pouvez poser le mégaphone et me dire pourquoi vous êtes là ?",
+  "Vous étiez déjà là samedi dernier, non ? C'est pour quoi, cette fois ?",
+  "Simple curiosité : vous savez pourquoi vous êtes là ?",
+  "Pourquoi êtes-vous là ? En français, pas en slogan.",
+  "Pourquoi êtes-vous là, à part pour la story ?",
+  "C'est pour quelle cause, aujourd'hui ?",
+  "Pourquoi êtes-vous là ? Faites court, on est en direct.",
+  "Vous manifestez contre quoi, précisément ? Enfin, à peu près ?",
+  "Pourquoi êtes-vous là ? Votre coloc n'a pas voulu répondre."
+];
+let qIdx = -1;
+
 const rand = n => Math.floor(Math.random() * n);
 const idx = COLS.map(() => -1);
+const question = document.getElementById("question");
 const speech = document.getElementById("speech");
 const hint = document.getElementById("hint");
 const card = document.getElementById("card");
@@ -163,6 +182,9 @@ function generate() {
     let v; do { v = rand(c.items.length); } while (v === idx[i]);
     idx[i] = v;
   });
+  let q; do { q = rand(QUESTIONS.length); } while (q === qIdx);
+  qIdx = q;
+  question.textContent = QUESTIONS[q];
   const t = i => COLS[i].items[idx[i]];
   speech.textContent = "— " + t(0) + " " + t(1) + " " + t(2) + " " + t(3) + ", " + t(4) + ", " + t(5);
   hint.textContent = "Touchez le texte pour le copier.";
@@ -170,7 +192,7 @@ function generate() {
 }
 
 async function copy() {
-  const txt = "— Pourquoi êtes-vous là ?\n" + speech.textContent;
+  const txt = "— " + question.textContent + "\n" + speech.textContent;
   try { await navigator.clipboard.writeText(txt); }
   catch (e) {
     const ta = document.createElement("textarea");
